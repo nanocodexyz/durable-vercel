@@ -19,6 +19,7 @@ const config: NextConfig = {
     { destination: "https://nanocode.xyz/experiments/durable-nanocode-on-vercel", permanent: true, source: `${basePath}/how-it-works` },
     ...["/chatgpt", "/claude"].map(path => ({ destination: path, missing: [{ key: "x-nanocode-proxy", type: "header" as const }], permanent: true, source: `${basePath}${path}` })),
   ],
+  serverExternalPackages: ["@eshaz/web-worker"],
   rewrites: async () => [
     { destination: "/", missing: [{ key: "theme", type: "query" }], source: basePath },
     { destination: "/", has: [{ key: "theme", type: "query", value: "nanocode" }], source: basePath },

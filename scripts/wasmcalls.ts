@@ -42,7 +42,6 @@ const agent = durableAgent({
     model: "gpt-6-luna",
     endpoint: nanocode.Gateway.endpoint("codex"),
     gateway: "vercel",
-    durability: "on",
     dispatch,
     report: report => drives.push(report),
   }),
@@ -62,13 +61,10 @@ for (;;) {
   await new Promise(done => setTimeout(done, 200));
 }
 const reader = await nanocode.Reader.open(state);
-const page = await reader.page(0, 1_000_000);
 const turn = await reader.turn(submission);
 await reader.close();
-const types: Record<string, number> = {};
-for (const event of page.events as { event?: { event?: { type?: string } } }[]) { const type = String((event as any).event?.event?.type ?? (event as any).event?.type); types[type] = (types[type] ?? 0) + 1; }
 const batches = nanocode.Journal.committed(state);
-console.log(JSON.stringify({ calls, status: state.status, failure: state.failure?.message, ms: Math.round(performance.now() - started), world_events: state.eventCount, steps: state.effectOrder.length, sql_batches: batches.length, sql_transactions: batches.flat().length, sql_bytes: JSON.stringify(batches).length, nanocode_events: page.events.length, event_types: types, result: JSON.stringify((turn as any)?.report?.ok ?? (turn as any)?.report).slice(0, 300), drives: drives.map((d: any) => ({ outcome: d.outcome, ms: Math.round(d.duration_ms), journal: d.journal })) }, null, 1));
+console.log(JSON.stringify({ calls, status: state.status, failure: state.failure?.message, ms: Math.round(performance.now() - started), world_events: state.eventCount, steps: state.effectOrder.length, sql_batches: batches.length, sql_transactions: batches.flat().length, sql_bytes: JSON.stringify(batches).length, result: JSON.stringify((turn as any)?.report?.ok ?? (turn as any)?.report).slice(0, 300), drives: drives.map((d: any) => ({ outcome: d.outcome, ms: Math.round(d.duration_ms), journal: d.journal })) }, null, 1));
 await world.close?.();
 process.exit(0);
 

@@ -2,9 +2,7 @@ import { type ChildProcess, spawn } from "node:child_process";
 import { appendFileSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { Journal } from "nanocode-ts/vercel";
-
-type Durability = Journal.Durability;
+import type { Durability } from "durable-harness";
 import type { ScriptedRequest } from "./scripted.ts";
 
 type Provider = "claude" | "codex";
@@ -63,7 +61,6 @@ async function child(phase: "start" | "resume", scenario: Scenario, provider: Pr
       model: MODELS[provider],
       endpoint: nanocode.Gateway.endpoint(provider),
       ...(provider === "codex" ? { gateway: "vercel" as const } : {}),
-      durability,
       dispatch: scriptedDispatch(provider, files.requests),
       tools: appTools(charge => appendFileSync(files.ledger, `${JSON.stringify(charge)}\n`)),
       report: report => appendFileSync(files.drives, `${JSON.stringify({ pid: process.pid, phase, ...report })}\n`),
@@ -98,12 +95,11 @@ async function child(phase: "start" | "resume", scenario: Scenario, provider: Pr
   const reader = await nanocode.Reader.open(state);
   const turns = [];
   for (const placed of state.submissions.filter(entry => entry.kind === "prompt")) turns.push({ submission: placed.id, text: placed.text, turn: await reader.turn(placed.id) });
-  const page = await reader.page(0, 1000);
   await reader.close();
   const operations: Record<string, number> = {};
   for (const transaction of nanocode.Journal.committed(state).flat()) operations[`${transaction.kind}.${transaction.operation}`] = (operations[`${transaction.kind}.${transaction.operation}`] ?? 0) + 1;
   const effects = state.effectOrder.map(effect => ({ key: effect.key, name: effect.name, status: effect.status, attempt: effect.attempt, ...(effect.error?.interrupted ? { interrupted: true } : {}) }));
-  process.stdout.write(`${JSON.stringify({ sessionId, recovery_ms, turn_ms, events_after_recovery: recoveredEvents, events: state.eventCount, sql_batches: nanocode.Journal.committed(state).length, sql_transactions: nanocode.Journal.committed(state).flat().length, sql_operations: operations, nanocode_events: page.events.length, effects, turns })}\n`);
+  process.stdout.write(`${JSON.stringify({ sessionId, recovery_ms, turn_ms, events_after_recovery: recoveredEvents, events: state.eventCount, sql_batches: nanocode.Journal.committed(state).length, sql_transactions: nanocode.Journal.committed(state).flat().length, sql_operations: operations, effects, turns })}\n`);
   await world.close?.();
   process.exit(0);
 }
