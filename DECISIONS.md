@@ -1,5 +1,9 @@
 # Decisions
 
+## One durability path
+
+Georgios, 2026-12-06: the app drops `NANOCODE_DURABILITY` and `HARNESS_MARKS`. The agent already ran strict, since nanocode-ts runs its kernel run-ahead only with `runAhead`, which this app never set, and timing marks stall the chat stream (see below). nanocode-ts 8079236 removes the `durability`, `runAhead` and `marks` options, so the next nanocode-ts bump carries no setting for them.
+
 ## Stock nanocode defaults
 
 Georgios, 2026-11-18: the demo runs stock nanocode defaults. `defaultSelection` no longer forces `low` effort (189e2bd, #27, chose Haiku 5.5 at low as the fastest pair); it takes the catalog's default effort for the default model, and visitors can still pick another effort. `directDriveMs` (280 s) stays: it is the Function's `maxDuration` of 300 s on `/api/chat` less a margin, a platform limit, not a tuning. `HARNESS_CHAOS` stays on in Production: it only enables `POST /api/chaos`, which arms a crash when a visitor picks "Kill the next tool call", the feature the home page advertises.
