@@ -12,7 +12,7 @@
 
 - **Durable.** A Function holds the journal in memory and appends each write to the run with [durable-harness](https://www.npmjs.com/package/durable-harness). When it dies mid-turn, the queue starts another that replays the log and finishes the turn.
 - **No sandbox.** Code Mode cells run beside the agent in the Function: bash on a workspace kept in the same journal, git, Python and WebAssembly.
-- **One module.** The runtime is [nanocode-ts](https://github.com/nanocodexyz/nanocode-ts), the Rust SDK compiled to WebAssembly. This repository holds the Next.js app around it.
+- **One module.** The runtime is [nanocode-ts](https://github.com/nanocodexyz/nanocode-ts), the Nanocode durable agent harness compiled to WebAssembly. This repository holds the Next.js app around it.
 
 ## Run It
 
