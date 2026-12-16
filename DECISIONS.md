@@ -1,5 +1,9 @@
 # Decisions
 
+## Drill: Durable On re-asks, bounded settle
+
+Georgios, 2026-12-16: `scripts/drill.ts`'s `waiting` scenario counts "the recovered drive asked the model for the cell again" only for strict durability. With Durable On a drive's writes may reach the World after the drill's kill trigger, so the recovered drive can lose the model's reply and ask again, which Durable On allows; the charge count, the turn status, the host-crash check and the charge's result still apply to both. The resumed child's settle wait now ends after `SETTLE_DEADLINE_MS` (120 s, well above the 35 s recoveries seen) with an error, where one Codex Durable On run waited forever. Checked on gak-9 with build-a4c8bfd: `npm run check`, and `npm run drill` passed all eight scenarios twice in a row.
+
 ## nanocode-ts build-a4c8bfd
 
 Georgios, 2026-12-16: the dependency moves to nanocode-ts build-a4c8bfd (nanocode 7bd9f4040). nanocode 7bd9f4040 reruns a recovered Code Mode cell whose session's journals hold no row for its call; before it, a drive killed between a cell's intent gate and its journal row (the window `waiting` strict hits on Vercel, where each SQL batch is its own durable step) told the model the cell's outcome was unknown, so it was never charged. With nanocode-ts 91cfd38 built against it on gak-9, `waiting` strict passed for Claude (2 of 2) and Codex (3 of 3) with one charge each, where both had failed every time, and `charge` passed 4 of 4. `waiting` with Durable On still fails now and then with "the recovered drive asked the model for the cell again" (1 of 4 runs): with Durable On the drive's writes reach the World after the drill's kill trigger, so the model's reply can be lost and asked for again, which Durable On allows; the check does not tell that apart from a lost receipt. Once, the recovered Codex Durable On drive completed its turn with one charge and the drill's settle wait never returned.

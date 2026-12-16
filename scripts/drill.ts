@@ -20,6 +20,8 @@ const CHARGE_CONFIRM_MS = 3000;
 
 const KILL_AFTER_CHARGE_MS = CHARGE_CONFIRM_MS / 2;
 
+const SETTLE_DEADLINE_MS = 120_000;
+
 const paths = (dir: string) => ({ data: join(dir, "world"), ledger: join(dir, "ledger.jsonl"), requests: join(dir, "requests.jsonl"), drives: join(dir, "drives.jsonl") });
 
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
@@ -77,7 +79,9 @@ async function child(phase: "start" | "resume", scenario: Scenario, provider: Pr
   }
   const sessionId = resumed!;
   const settled = async (submission?: string) => {
+    const deadline = performance.now() + SETTLE_DEADLINE_MS;
     for (;;) {
+      if (performance.now() > deadline) throw new Error(`the session did not settle within ${SETTLE_DEADLINE_MS} ms`);
       const state = await agent.sessions.inspect(sessionId);
       if (state.status === "failed") throw new Error(`the session failed: ${state.failure?.message}`);
       const batches = nanocode.Journal.committed(state).length;
@@ -163,7 +167,7 @@ async function orchestrate(providers: Provider[], durabilities: Durability[], sc
       const status = summary.turns[0]?.turn?.report.status;
       const found = [
         killed.length !== 1 && `the killed drive made ${killed.length} model requests`,
-        after[0]?.tool_result === undefined && "the recovered drive asked the model for the cell again, so the cell's model receipt was lost",
+        durability === "strict" && after[0]?.tool_result === undefined && "the recovered drive asked the model for the cell again, so the cell's model receipt was lost",
         charges.length !== 1 && `${charges.length} charges in the ledger`,
         status !== "completed" && `the turn ended ${status}`,
         unknown !== undefined && `the cell had made no tool call when the drive was killed, yet the model was told: ${unknown.slice(0, 200)}`,
