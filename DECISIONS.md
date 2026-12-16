@@ -1,5 +1,9 @@
 # Decisions
 
+## nanocode-ts build-91cfd38
+
+Georgios, 2026-12-16: the dependency moves to nanocode-ts build-91cfd38 (nanocode 217e037f7, the latest nanocode), from build-c34dd93. Checked on gak-9: `npm ci`, `npm run check` and `npm run build` pass. `npm run drill` fails its `waiting` scenarios on this build and on build-c34dd93 alike (`charge` passes on both): on build-c34dd93 all four combinations report the host-crash text for a cell that had made no tool call and no charge; on this build the two Durable On combinations instead report that the recovered drive asked the model for the cell again, and the two strict ones fail as before. Not deployed: the tempoxyz Vercel team still has no project prj_gWqROjU2ByCKjShSLkA8th3vxLzu (see 2026-12-04), so https://nanocode-vercel-durable.vercel.app and nanocode.xyz/vercel answer 404.
+
 ## One durability path
 
 Georgios, 2026-12-06: the app drops `NANOCODE_DURABILITY` and `HARNESS_MARKS`. The agent already ran strict, since nanocode-ts runs its kernel run-ahead only with `runAhead`, which this app never set, and timing marks stall the chat stream (see below). nanocode-ts 8079236 removes the `durability`, `runAhead` and `marks` options, so the next nanocode-ts bump carries no setting for them.
