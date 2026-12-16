@@ -1,5 +1,9 @@
 # Decisions
 
+## nanocode-ts build-a4c8bfd
+
+Georgios, 2026-12-16: the dependency moves to nanocode-ts build-a4c8bfd (nanocode 7bd9f4040). nanocode 7bd9f4040 reruns a recovered Code Mode cell whose session's journals hold no row for its call; before it, a drive killed between a cell's intent gate and its journal row (the window `waiting` strict hits on Vercel, where each SQL batch is its own durable step) told the model the cell's outcome was unknown, so it was never charged. With nanocode-ts 91cfd38 built against it on gak-9, `waiting` strict passed for Claude (2 of 2) and Codex (3 of 3) with one charge each, where both had failed every time, and `charge` passed 4 of 4. `waiting` with Durable On still fails now and then with "the recovered drive asked the model for the cell again" (1 of 4 runs): with Durable On the drive's writes reach the World after the drill's kill trigger, so the model's reply can be lost and asked for again, which Durable On allows; the check does not tell that apart from a lost receipt. Once, the recovered Codex Durable On drive completed its turn with one charge and the drill's settle wait never returned.
+
 ## A New Vercel Project
 
 Georgios, 2026-12-16: the deleted project is replaced by a new `tempoxyz/nanocode-vercel-durable`, `prj_WTco1g0Nk41S6KA5MUEoOyKYw1tE`, which `scripts/deploy.ts` now pins. Its environment: `CHAT_PUBLIC=1` (Production), `HARNESS_CHAOS=1`, new `KEY_SECRET` and `PLAN_SECRET` (Production and Preview, so Tempo Wallet keys and plan credentials stored under the old project's secrets are gone) and `CHAT_TOKEN` (Preview). The plans' Upstash Redis (`KV_REST_API_URL`, `KV_REST_API_TOKEN`) is not connected yet: installing it waits on accepting Upstash's Marketplace terms for tempoxyz in the dashboard, and until then `/api/plans` fails and ChatGPT or Claude plan sign-in does not work.
