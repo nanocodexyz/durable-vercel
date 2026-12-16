@@ -1,7 +1,7 @@
 import * as ChildProcess from 'node:child_process'
 import { readFileSync } from 'node:fs'
 
-const project = 'prj_gWqROjU2ByCKjShSLkA8th3vxLzu'
+const project = 'prj_WTco1g0Nk41S6KA5MUEoOyKYw1tE'
 const repository = 'nanocodexyz/durable-vercel'
 const lock = 'heads/deploy-lock'
 const scripts = {"deploy": "deploy"}

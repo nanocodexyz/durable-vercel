@@ -1,5 +1,9 @@
 # Decisions
 
+## A New Vercel Project
+
+Georgios, 2026-12-16: the deleted project is replaced by a new `tempoxyz/nanocode-vercel-durable`, `prj_WTco1g0Nk41S6KA5MUEoOyKYw1tE`, which `scripts/deploy.ts` now pins. Its environment: `CHAT_PUBLIC=1` (Production), `HARNESS_CHAOS=1`, new `KEY_SECRET` and `PLAN_SECRET` (Production and Preview, so Tempo Wallet keys and plan credentials stored under the old project's secrets are gone) and `CHAT_TOKEN` (Preview). The plans' Upstash Redis (`KV_REST_API_URL`, `KV_REST_API_TOKEN`) is not connected yet: installing it waits on accepting Upstash's Marketplace terms for tempoxyz in the dashboard, and until then `/api/plans` fails and ChatGPT or Claude plan sign-in does not work.
+
 ## nanocode-ts build-91cfd38
 
 Georgios, 2026-12-16: the dependency moves to nanocode-ts build-91cfd38 (nanocode 217e037f7, the latest nanocode), from build-c34dd93. Checked on gak-9: `npm ci`, `npm run check` and `npm run build` pass. `npm run drill` fails its `waiting` scenarios on this build and on build-c34dd93 alike (`charge` passes on both): on build-c34dd93 all four combinations report the host-crash text for a cell that had made no tool call and no charge; on this build the two Durable On combinations instead report that the recovered drive asked the model for the cell again, and the two strict ones fail as before. Not deployed: the tempoxyz Vercel team still has no project prj_gWqROjU2ByCKjShSLkA8th3vxLzu (see 2026-12-04), so https://nanocode-vercel-durable.vercel.app and nanocode.xyz/vercel answer 404.
